@@ -3,15 +3,21 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
-\usepackage{hyperref}
 \usepackage{float}
 \usepackage[numbers]{natbib}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{microtype}
 
 \hypersetup{
     colorlinks=true,
     linkcolor=blue,
     citecolor=blue,
-    urlcolor=blue
+    urlcolor=blue,
+    pdftitle={Quadratic Proposer Selection: Sublinear Block Production in BFT Consensus},
+    pdfauthor={Simon Downey},
+    pdfsubject={Sublinear block production in BFT consensus},
+    pdfkeywords={BFT consensus, proposer selection, stake concentration, CometBFT, Tendermint}
 }
 
 \newtheorem{definition}{Definition}
@@ -201,7 +207,7 @@ Since proposer weight is $\sqrt{s_i}$, a validator slashed by fraction $f$ retai
 
 Two opposing forces act on validator count: subadditivity pushes stake apart (Section~\ref{sec:tax}), while per-identity costs---registration burns, infrastructure, key management---push it together. The marginal proposer-share gain from increasing an $n$-way split to $n+1$ decays as $O(1/\sqrt{n})$ while marginal identity cost is constant, so either splitting is unprofitable from the first identity (the desirable case, achieved when per-identity cost exceeds $B$ times the first marginal gain) or a finite crossing point exists. Fragmentation is bounded without governance intervention in either case. A full equilibrium characterization over heterogeneous stake distributions, including delegation dynamics---delegators' marginal effect on proposer frequency is larger at smaller validators since $d\sqrt{s}/ds$ is decreasing, which on chains that pass proposer income to delegators creates a mild self-balancing pressure---is left to future work.
 
-\section{The $s^\theta$ Design Space}
+\section{The \texorpdfstring{$s^\theta$}{s-theta} Design Space}
 \label{sec:family}
 
 QPS is one point in a family. For $f(s) = s^\theta$, $\theta \in [0,1]$, applied to the proposer increment:
@@ -265,6 +271,7 @@ Because predictions are well-defined only while the validator set is stable, mem
 \begin{table}[H]
 \centering
 \small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrrrrrr}
 \toprule
 Heights & Blocks & $n$ & $\chi^2$ & $p$ & Gini obs & Gini QPS & Gini lin & Nak.\ obs/lin \\
@@ -283,7 +290,7 @@ W8: 1{,}136{,}202--1{,}385{,}896 & 249{,}695 & 6 & 0.06 & 1.000 & 0.130 & 0.130 
 \label{tab:longitudinal}
 \end{table}
 
-In seven of the eight windows the observed distribution matches the QPS prediction nearly exactly ($\chi^2$ between 0.03 and 5.97 at 5--37 degrees of freedom; every per-validator observed/predicted ratio within $[0.96, 1.01]$), as expected for a correctly implemented deterministic algorithm. The observed Gini reduction against the linear counterfactual is stable at 51--56\% across set sizes from 38 down to 6 validators. The observed Nakamoto coefficient equals the QPS prediction in every window: it is $1.3$--$2\times$ the linear counterfactual in six windows, and equal to it in W6 and W7, where the compressed and linear distributions both require two validators to reach the $1/3$ threshold.
+In seven of the eight windows the observed distribution matches the QPS prediction nearly exactly ($\chi^2$ between 0.03 and 5.97 at 5--37 degrees of freedom; every per-validator observed\slash predicted ratio within $[0.96, 1.01]$), as expected for a correctly implemented deterministic algorithm. The observed Gini reduction against the linear counterfactual is stable at 51--56\% across set sizes from 38 down to 6 validators. The observed Nakamoto coefficient equals the QPS prediction in every window: it is $1.3$--$2\times$ the linear counterfactual in six windows, and equal to it in W6 and W7, where the compressed and linear distributions both require two validators to reach the $1/3$ threshold.
 
 W3 deviates ($p = 0.037$), and the deviation is informative. Three validators under-produced ($8.0\%$, $3.5\%$, and $2.7\%$ below prediction), with the complement spread across the other fourteen, each within $3\%$ above prediction. Membership was constant throughout: validator-set queries at 2{,}000-block sampling return the same 17 validators, and all 484 commits sampled at 100-block stride carry 17 signature slots. The sampled commit signatures locate the cause. The validators at $-8.0\%$ and $-3.5\%$ are absent from 15 and 4 of the 484 sampled commits respectively, in scattered episodes between heights 820{,}600 and 847{,}100, the latter's absences adjoining the window's largest inter-block gap (17.7 seconds, at height 844{,}592, against 10.6--12.6-second maxima in the clean windows); the validator at $-2.7\%$ signs every sampled commit, consistent with failures confined to its proposal rounds. When a scheduled proposer misses its round, the round timeout advances the schedule to the next-priority validator, transferring production from the unavailable validator to the rest of the set. The deterministic prediction holds when proposers are live; the check detects when they are not. W3 is reported unadjusted rather than excluded or corrected: it demonstrates both that the test has power to detect real deviations and what those deviations look like in practice.
 
@@ -343,6 +350,7 @@ The 39.2\% average is consistent with SRSW's reported 36.2\% Gini improvement on
 Quadratic Proposer Selection applies a square-root transformation to the weights of CometBFT's proposer rotation, leaving quorum formation, commit voting, and reward distribution linear in stake. Under QPS, block production ratios compress from $k$ to $\sqrt{k}$; BFT safety is preserved because the quorum computation is not modified; and the splitting incentive created by concavity is confined to the proposer premium $B$, so the mechanism is Sybil-resistant where $B$ is small and is not where proposers capture substantial extractable income. Over a 95-day, 1.39-million-block deployment with validator sets between 6 and 41 members, observed block distributions matched the prediction in every membership-stable window in which proposers remained available, and deviated in an attributable way in the one window where they did not. The mechanism generalizes to $s^\theta$ with a one-parameter tradeoff between compression and splitting incentive; $\theta = 1/2$ is the deployed point, not the only defensible one. This work does not provide evidence at large set sizes, does not subject the economic analysis to adversarial pressure, and does not establish that production-side compression alone changes long-run stake concentration. These remain open questions for longer-lived or adversarial deployments.
 
 \bibliographystyle{plainnat}
+\pdfbookmark[1]{References}{references}
 \begin{thebibliography}{10}
 
 \bibitem{bravo}
@@ -402,7 +410,7 @@ S.~Lalley and E.~G.~Weyl.
 B.~S.~Srinivasan and L.~Lee.
 \newblock Quantifying Decentralization.
 \newblock 2017.
-\newblock \url{https://news.earn.com/quantifying-decentralization-e39db233c28e}.
+\newblock \url{https://medium.com/@balajis/quantifying-decentralization-e39db233c28e}.
 
 \end{thebibliography}
 

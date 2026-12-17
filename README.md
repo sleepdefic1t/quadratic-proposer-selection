@@ -20,7 +20,7 @@ The technical report is at [`report/qps-report.pdf`](report/qps-report.pdf).
 
 Build from source:
 ```
-cd report && pdflatex qps-report.tex
+cd report && latexmk -pdf qps-report.tex
 ```
 
 ## Implementation
